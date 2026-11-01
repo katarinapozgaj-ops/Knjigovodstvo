@@ -133,3 +133,63 @@ select.gi{text-align:left;font-weight:600;font-size:12px;padding:6px 4px}
 .g2-log{font-size:11px;border-bottom:1px solid rgba(255,255,255,.05);padding:6px 0;display:grid;grid-template-columns:92px 1fr auto;gap:6px}
 .g2-log .t{color:#64748b}
 .g2-log .r{font-weight:700}
+/* Дневник као у уџбенику */
+.g2-dnw{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#1e293b;border:1px solid #334155;border-radius:10px;margin-bottom:10px}
+.g2-dn{width:100%;min-width:0!important;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.g2-dn th{font-size:9px;color:#94a3b8;text-transform:uppercase;padding:6px 4px;border-bottom:2px solid #64748b;text-align:left;background:#0f172a}
+.g2-dn th.d{color:#60a5fa}.g2-dn th.p{color:#f472b6}
+.g2-dn td{padding:3px 4px;vertical-align:middle;border-left:1px solid #334155}
+.g2-dn td:first-child{border-left:none}
+.g2-dn .rb{width:30px;text-align:center;font-weight:800;color:#fbbf24}
+.g2-dn .dt{width:46px;font-size:10px;color:#94a3b8;font-weight:700}
+.g2-dn td.n,.g2-dn th.n{width:24%;text-align:right}
+.g2-dn tr.tx td{font-size:10px;color:#94a3b8;padding:6px 6px 2px;border-left:none;font-style:italic;background:rgba(0,0,0,.15)}
+.g2-dn tr.ln .opw{display:flex;gap:3px;align-items:center;transition:padding .15s}
+.g2-dn tr.ln.pside .opw{padding-left:18px}
+.g2-dn tr.ln .opw select{flex:1;min-width:0}
+.g2-dn tr.ln .g2-del{width:24px;height:26px;flex:none}
+.g2-dn tr.zar td{border-bottom:2px solid #64748b;padding-bottom:5px}
+.g2-dn tr.zar .g2-opis{text-align:left;font-weight:600;font-style:italic;font-size:11px;padding:5px 6px;border-width:1px}
+.g2-dn tr.exr td{border-left:none;padding:2px 6px 8px}
+.g2-dn tr.sum td{border-top:2px solid #94a3b8;font-weight:800;color:#fcd34d}
+.g2-dn tbody.g2-dst.ok tr.zar td{border-bottom-color:#16a34a}
+.g2-dn tbody.g2-dst.bad tr.zar td{border-bottom-color:#ef4444}
+.g2-dn .accn{font-weight:600;display:block;transition:padding .15s}
+.g2-dn tr.ln.pside .accn{padding-left:18px}
+.g2-dn .gi{font-size:12px;padding:5px 4px}
+.g2-dn .g2-jfoot{margin:0;justify-content:flex-end}
+@media(max-width:560px){
+ .g2-dn{font-size:11px}
+ .g2-dn .dt{width:34px;font-size:9px}
+ .g2-dn .rb{width:22px}
+ .g2-dn td{padding:2px 2px}
+ .g2-dn .gi{font-size:11px;padding:5px 3px;border-width:1.5px}
+ .g2-dn select.gi{font-size:10px}
+ .g2-dn td.n,.g2-dn th.n{width:23%}
+}
+/* Т-конта за попуњавање */
+.g2-T{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px 8px 8px}
+.g2-T.ok{border-color:rgba(34,197,94,.6)}.g2-T.bad{border-color:rgba(239,68,68,.6)}
+.g2-Tb{display:grid;grid-template-columns:1fr 1fr;min-height:40px}
+.g2-Tb .sd{padding:4px 4px 2px}
+.g2-Tb .sd:first-child{border-right:2px solid #94a3b8}
+.g2-Tb .te{display:flex;gap:3px;margin-bottom:4px}
+.g2-Tb .te .gi{font-size:11px;padding:4px 3px}
+.g2-Tb .te .gi:last-child{flex:1;min-width:0}
+.g2-Tb .tbtn{display:flex;gap:4px}
+.g2-Tb .tbtn .g2-add{padding:1px 9px;font-size:12px}
+.g2-Tsum{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #94a3b8;padding-top:4px;gap:6px}
+.g2-Tsum .gi{font-size:11px;padding:4px 3px}
+/* Пробни и крајњи биланс */
+.g2-pb .gi,.g2-kb .gi,.g2-bil .gi{font-size:11px;padding:4px 3px;min-width:58px}
+.g2-pb td,.g2-kb td,.g2-bil td{vertical-align:middle}
+.g2-bil td.bl,.g2-bil th:nth-child(4){border-left:2px solid #64748b}
+.g2-kbw{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.g2-kbw{grid-template-columns:1fr}.g2-pb .rb{display:none}.g2-pb td,.g2-pb th{padding:3px 2px}.g2-pb .gi{min-width:52px}}
+.g2-dn .mdt{display:none;font-style:normal;font-weight:800;color:#fbbf24}
+@media(max-width:560px){
+ .g2-dn .dt{display:none}
+ .g2-dn .mdt{display:inline}
+ .g2-dn td.n,.g2-dn th.n{width:22%}
+ .g2-dn tr.ln.pside .opw,.g2-dn tr.ln.pside .accn{padding-left:12px}
+}
