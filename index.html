@@ -2172,6 +2172,10 @@ var dr1=window.doReset,st1=window.startTask;
 if(dr1)window.doReset=function(){S.allEx=false;G.allEx1=null;save();dr1.apply(this,arguments);};
 if(st1)window.startTask=function(){S.allEx=false;return st1.apply(this,arguments);};
 if(ds1)window.doShow=function(){if(!S.learn)return;S.allEx=true;G.allEx1=S.task&&S.task.id;save();ds1.apply(this,arguments);try{logIt({g:1,id:S.task.id,title:S.task.title,mode:S.learn?"Учење":"Тест",show:true});}catch(err){}};
+// Сваки улазак у апликацију се биљежи (највише једном у 20 минута), да родитељ види и кратка отварања
+function logOpen(){var n=Date.now();if(G.lastOpen&&n-G.lastOpen<20*60000)return;G.lastOpen=n;queueRow({ts:n,vrsta:"Отворена апликација",razred:G.grade,zadatak:"",rezim:"",pct:"",napomena:""});save();setTimeout(flushReport,1500);}
+logOpen();
+document.addEventListener("visibilitychange",function(){if(!document.hidden)logOpen();});
 setTimeout(flushReport,3000);
 window.G2={G:G,flushReport:flushReport,solve:solve,TK:TK,genTask:genTask,ACC:ACC};
 render();
