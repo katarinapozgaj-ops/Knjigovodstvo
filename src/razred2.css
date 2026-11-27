@@ -203,13 +203,16 @@ select.gi{text-align:left;font-weight:600;font-size:12px;padding:6px 4px}
  .g2-dn select.gi{font-size:11px;padding:5px 2px}
  .g2-dn tr.ln.pside .opw,.g2-dn tr.ln.pside .accn{padding-left:8px}
 }
-/* Сијалица уз поље и панел са објашњењем */
-.g2-iw{position:relative;display:block}
-.g2-bulb{position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;border:1px solid rgba(251,191,36,.6);background:#0f172a;font-size:10px;line-height:18px;padding:0;cursor:pointer;z-index:2}
-.g2-fxp{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;max-height:45vh;overflow:auto;z-index:60;background:#0f172a;border:1px solid #fbbf24;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:12px;line-height:1.6;color:#e2e8f0}
-.g2-fxp .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #334155;position:sticky;top:0;background:#0f172a}
-.g2-fxp .hd b{color:#fcd34d;font-size:12px}
-.g2-fxp .hd button{background:#1e293b;border:1px solid #475569;color:#e2e8f0;border-radius:6px;padding:2px 8px;cursor:pointer}
-.g2-fxp .bd{padding:8px 10px 12px}
-.g2-fxp .bd b{color:#fcd34d}.g2-fxp .d{color:#60a5fa;font-weight:700}.g2-fxp .p{color:#f472b6;font-weight:700}
-.g2-lsum{font-size:9px;color:#94a3b8;text-align:right;margin-top:2px;white-space:nowrap}
+/* Дугме „Објасни“ испод поља и објашњење испод поља (као у 1. разреду) */
+.g2-iw{display:flex;flex-direction:column;min-width:0}
+.g2-exc{width:100%;margin-top:3px;padding:3px 0;border:none;border-radius:4px;background:rgba(251,191,36,.1);color:#fbbf24;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g2-Tb .te .g2-iw:first-child{width:46px;flex:none}
+.g2-Tb .te .g2-iw:last-child{flex:1}
+.g2-Tb .te .g2-iw .gi{width:100%!important}
+.g2-fxi{margin:4px 0 6px;background:#0f172a;border:1px solid #475569;border-left:3px solid #fbbf24;border-radius:10px;padding:9px 11px;font-size:11px;line-height:1.6;color:#e2e8f0;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.g2-fxi .t{display:block;color:#60a5fa;margin-bottom:3px}
+.g2-fxi b{color:#fcd34d}.g2-fxi .d{color:#60a5fa;font-weight:700}.g2-fxi .p{color:#f472b6;font-weight:700}
+.g2-fxi .cl{margin-top:6px;color:#94a3b8;font-size:10px;cursor:pointer}
+.g2-dn tr.fxr td{border-left:none;padding:2px 6px}
+.g2-auto{font-weight:800;color:#fcd34d;text-align:right;padding:6px 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.g2-Tsum .g2-auto{border:1px dashed #475569;border-radius:6px}
