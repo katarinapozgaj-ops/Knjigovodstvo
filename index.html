@@ -1512,6 +1512,13 @@ select.gi{text-align:left;font-weight:600;font-size:12px;padding:6px 4px}
 .sveska .g2-tab .opis{color:#475569}
 .sveska .g2-tw .g2-exb,.sveska .g2-dnw .g2-exb,.sveska .g2-T .g2-exb{background:rgba(251,191,36,.18);color:#92400e}
 @media(max-width:560px){.g2-dn .kn,.g2-pb .kn{width:46px}.g2-dn td.kn .gi{font-size:11px}}
+@media(max-width:560px){
+ .g2-dn tr.ln .g2-del{width:18px;height:22px;font-size:12px;padding:0}
+ .g2-dn td.n,.g2-dn th.n{width:21%}
+ .g2-dn .kn{width:42px}
+ .g2-dn select.gi{font-size:11px;padding:5px 2px}
+ .g2-dn tr.ln.pside .opw,.g2-dn tr.ln.pside .accn{padding-left:8px}
+}
 </style><script>
 // ===== 2. РАЗРЕД — Пословне књиге двојног књиговодства =====
 // Самосталан модул: има своје стање (G), своје чување и свој приказ.
@@ -1545,6 +1552,8 @@ var ACC={
 var ALIAS={mas:"opr",dos:"dob",dobs:"dob"};
 function A(k){return ALIAS[k]||k;}
 function knr(k){return ACC[k]?ACC[k].nr:"";}
+var SHORT={gradj:"Грађ. објекти",kmat:"Канц. материјал",prt:"Производња у току",kos:"Кредити за осн. ср.",kobs:"Кредити за обр. ср.",otv:"Отварање гл. књиге",rsk:"Роба у складишту",rpr:"Роба у продавници",inv:"Посл. инвентар"};
+function ash(k){return SHORT[k]||an(k);}
 function kfull(k){return ACC[k]?ACC[k].nr+" "+ACC[k].n:"?";}
 function byNr(nr){nr=String(nr||"").trim();for(var k in ACC)if(ACC[k].nr===nr)return k;return "";}
 function an(k){return ACC[k]?ACC[k].n:"?";}
@@ -1826,10 +1835,10 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 function cls(k){var m=chk();if(!m||m[k]===undefined)return "gi";return m[k]?"gi ok":"gi bad";}
 function inp(k,ph,extra){var v=I()[k]||"";return '<input class="'+cls(k)+'" data-g="'+k+'" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="'+(ph||"·")+'"'+(extra||"")+'>';}
 function accSel(k,showOtv){var v=I()[k]||"";var s='<select class="'+cls(k)+'" data-g="'+k+'"><option value="">— изабери конто —</option><optgroup label="Актива (средства)">';
- keysOf("A").forEach(function(a){s+='<option value="'+a+'"'+(v===a?" selected":"")+'>'+an(a)+'</option>';});
+ keysOf("A").forEach(function(a){s+='<option value="'+a+'"'+(v===a?" selected":"")+'>'+ash(a)+'</option>';});
  s+='</optgroup><optgroup label="Пасива (извори средстава)">';
- keysOf("P").forEach(function(a){s+='<option value="'+a+'"'+(v===a?" selected":"")+'>'+an(a)+'</option>';});
- s+='</optgroup>';if(showOtv)s+='<optgroup label="Техничко конто"><option value="otv"'+(v==="otv"?" selected":"")+'>Отварање главне књиге</option></optgroup>';
+ keysOf("P").forEach(function(a){s+='<option value="'+a+'"'+(v===a?" selected":"")+'>'+ash(a)+'</option>';});
+ s+='</optgroup>';if(showOtv)s+='<optgroup label="Техничко конто"><option value="otv"'+(v==="otv"?" selected":"")+'>Отварање гл. књиге</option></optgroup>';
  return s+'</select>';}
 function exBtn(k){if(!S.learn)return "";return '<button class="g2-exb" data-g2a="ex" data-v="'+k+'">💡 Објасни</button>';}
 function isOpen(k){return G.ex===k||(S.learn&&!!G.allEx[G.tid]);}
@@ -1956,7 +1965,7 @@ function tabDnevnik(t,sol){var s='<div class="g2-note">Дневник као у 
  s+='<div class="g2-dnw"><table class="g2-dn"><thead><tr><th class="rb">Р.бр.</th><th class="dt">Датум</th><th class="kn">Бр. к.</th><th>Опис</th><th class="n d">Дугује</th><th class="n p">Потражује</th></tr></thead>';
  sol.st.forEach(function(st){var n=stavRows(st),c=rs&&rs.m["st-"+st.nr]!==undefined?(rs.m["st-"+st.nr]?" ok":" bad"):"";
   s+='<tbody class="g2-dst'+c+'"><tr class="tx"><td colspan="6"><span class="mdt">'+st.nr+'. '+(st.d?st.d+' · ':'')+'</span>'+st.txt+'</td></tr>';
-  for(var r=0;r<n;r++){var b="j-"+st.nr+"-"+r,pside=!!String(I()[b+"-p"]||"").trim()&&!String(I()[b+"-d"]||"").trim();
+  for(var r=0;r<n;r++){var b="j-"+st.nr+"-"+r;if(I()[b+"-a"]&&!I()[b+"-k"])I()[b+"-k"]=knr(I()[b+"-a"]);var pside=!!String(I()[b+"-p"]||"").trim()&&!String(I()[b+"-d"]||"").trim();
    s+='<tr class="ln'+(pside?" pside":"")+'" data-row="'+b+'"><td class="rb">'+(r===0?st.nr+".":"")+'</td><td class="dt">'+(r===0?(st.d||""):"")+'</td><td class="kn">'+inp(b+"-k","бр.",' inputmode="numeric" maxlength="4"')+'</td><td class="op"><div class="opw">'+accSel(b+"-a",G.otv7000)+'<button class="g2-del" data-g2a="delrow" data-s="'+st.nr+'" data-r="'+r+'" title="Обриши ред">×</button></div></td><td class="n">'+inp(b+"-d")+'</td><td class="n">'+inp(b+"-p")+'</td></tr>';}
   s+='<tr class="zar"><td class="rb"></td><td class="dt"></td><td class="kn"></td><td class="op"><input class="gi g2-opis" data-g="j-'+st.nr+'-op" value="'+esc(I()["j-"+st.nr+"-op"]||"")+'" placeholder="за …" autocomplete="off"></td><td colspan="2"><div class="g2-jfoot"><button class="g2-add" data-g2a="addrow" data-s="'+st.nr+'">+ ред</button><span class="g2-bal" data-bal="'+st.nr+'"></span></div></td></tr>';
   if(S.learn)s+='<tr class="exr"><td colspan="6">'+exBtn("st-"+st.nr)+exBox("st-"+st.nr,stavExpl(st)+(G.allEx[G.tid]?"":"<div style='margin-top:4px;color:#94a3b8'>Опис: "+st.op+"</div>"))+'</td></tr>';

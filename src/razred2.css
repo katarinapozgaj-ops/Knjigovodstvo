@@ -233,3 +233,10 @@ select.gi{text-align:left;font-weight:600;font-size:12px;padding:6px 4px}
 .sveska .g2-tab .opis{color:#475569}
 .sveska .g2-tw .g2-exb,.sveska .g2-dnw .g2-exb,.sveska .g2-T .g2-exb{background:rgba(251,191,36,.18);color:#92400e}
 @media(max-width:560px){.g2-dn .kn,.g2-pb .kn{width:46px}.g2-dn td.kn .gi{font-size:11px}}
+@media(max-width:560px){
+ .g2-dn tr.ln .g2-del{width:18px;height:22px;font-size:12px;padding:0}
+ .g2-dn td.n,.g2-dn th.n{width:21%}
+ .g2-dn .kn{width:42px}
+ .g2-dn select.gi{font-size:11px;padding:5px 2px}
+ .g2-dn tr.ln.pside .opw,.g2-dn tr.ln.pside .accn{padding-left:8px}
+}
