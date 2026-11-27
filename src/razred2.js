@@ -413,7 +413,7 @@ function doShow2(){if(!S.learn)return;var t=curT(),sol=solve(t),inpm=I(),rows=R(
   lines.forEach(function(l,r){inpm["j-"+s.nr+"-"+r+"-a"]=l[0];inpm["j-"+s.nr+"-"+r+"-k"]=knr(l[0]);inpm["j-"+s.nr+"-"+r+"-d"]=l[1]?fmt(l[1]):"";inpm["j-"+s.nr+"-"+r+"-p"]=l[2]?fmt(l[2]):"";});
   inpm["j-"+s.nr+"-op"]=s.op;});
  inpm["j-td"]=fmt(sol.totD);inpm["j-tp"]=fmt(sol.totP);
- sol.accs.forEach(function(a){var L=sol.led[a];["D","P"].forEach(function(side){rows["T"+a+side]=Math.max(1,L[side].length);L[side].forEach(function(x,i){inpm["t-"+a+"-"+side+"-"+i+"-n"]=x[0];inpm["t-"+a+"-"+side+"-"+i+"-v"]=fmt(x[1]);});});
+ sol.accs.forEach(function(a){var L=sol.led[a];["D","P"].forEach(function(side){rows["T"+a+side]=Math.max(1,L[side].length);L[side].forEach(function(x,i){inpm["t-"+a+"-"+side+"-"+i+"-n"]=/^0/.test(x[0])?"ПС":x[0];inpm["t-"+a+"-"+side+"-"+i+"-v"]=fmt(x[1]);});});
   inpm["g-"+a+"-pd"]=fmt(L.pd);inpm["g-"+a+"-pp"]=fmt(L.pp);
   ["pd","pp","sd","sp"].forEach(function(c){inpm["p-"+a+"-"+c]=L[c]?fmt(L[c]):"";});});
  ["pd","pp","sd","sp"].forEach(function(c){inpm["p-t-"+c]=fmt(sol.bruto[c]);});
@@ -537,7 +537,7 @@ function renderTask(){var t=curT();if(!t){G.view="area";return renderG2();}
  s+='<span class="mode-ind '+(S.learn?'learn':'test')+'" data-g2a="mode">'+(S.learn?'🎓 Учење':'📝 Тест '+t.km+'КМ')+'</span></div></div>';
  s+='<div class="tt"><div class="tth" onclick="togTT()"><span>📋 '+t.title+'</span><span class="tt-arr">'+(S.showTT?"▲":"▼")+'</span></div>';
  if(S.showTT){t.tt.forEach(function(l){s+='<div class="ttl">'+l+'</div>';});t.ev.forEach(function(e,i){s+='<div class="ttl">'+(e.d?e.d+" ":(i+1)+". ")+e.t+'</div>';});(t.tt2||[]).forEach(function(l){s+='<div class="ttl">'+l+'</div>';});}
- s+='</div><div class="g2 sveska">';
+ s+='</div><div class="g2">';
  s+='<div class="g2-set">Отварање: <button data-g2a="otv" data-v="1" class="'+(G.otv7000?"on":"")+'">преко 7000 (као у свесци)</button><button data-g2a="otv" data-v="0" class="'+(G.otv7000?"":"on")+'">директно (као у књизи)</button></div>';
  s+='<div class="tabs">';tabs.forEach(function(x){var c="";if(rs&&rs.tab[x[0]]){var q=rs.tab[x[0]];c='<span class="g2-tabchk" style="color:'+(q[0]===q[1]?"#4ade80":"#f87171")+'">'+(q[0]===q[1]?"✓":q[0]+"/"+q[1])+'</span>';}s+='<span class="tb'+(G.tab===x[0]?" on":"")+'" data-g2a="tab" data-v="'+x[0]+'">'+x[1]+c+'</span>';});s+='</div>';
  if(G.tab==="b"&&t.notes&&t.notes.length)t.notes.forEach(function(nt){s+='<div class="g2-note g2-warn">'+nt+'</div>';});
