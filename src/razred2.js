@@ -195,10 +195,8 @@ var G={grade:1,view:"home",tid:null,tab:"b",inp:{},rows:{},res:{},stats:{},walle
 var parentOK=false,pinTry="",pinNew="";
 function load(){try{var r=localStorage.getItem(G2KEY);if(r){var d=JSON.parse(r);for(var k in d)if(d.hasOwnProperty(k))G[k]=d[k];}}catch(e){}G.ex=null;if(G.view==="parent")G.view="home";
  if(G.reportOn===undefined)G.reportOn=(G.devId==="sgvy"&&!G.noReport);
- // уређаји мајке (из табеле) и ?roditelj се не броје у статистику
- if(G.isParent===undefined)G.isParent=!!G.noReport||["aouq","b5lh","f847","x9nw","m10s"].indexOf(G.devId)>=0;
- try{if(/[?&]roditelj\b/.test(location.search)){G.reportOn=false;G.isParent=true;G.outbox=[];if(!G.devName)G.devName="Мама";history.replaceState(null,"",location.pathname);}
-  if(/[?&]izvjestaj\b/.test(location.search)){G.reportOn=true;G.isParent=false;history.replaceState(null,"",location.pathname);}}catch(e){}if(!G.fmtSveska){G.fmtSveska=1;G.fmtKnjiga=1;G.otv7000=true;}}
+ try{if(/[?&]roditelj\b/.test(location.search)){G.reportOn=false;G.outbox=[];if(!G.devName)G.devName="Мама";history.replaceState(null,"",location.pathname);}
+  if(/[?&]izvjestaj\b/.test(location.search)){G.reportOn=true;history.replaceState(null,"",location.pathname);}}catch(e){}if(!G.fmtSveska){G.fmtSveska=1;G.fmtKnjiga=1;G.otv7000=true;}}
 var saveT=null;
 function save(){try{localStorage.setItem(G2KEY,JSON.stringify(G));}catch(e){}}
 function saveSoon(){if(saveT)clearTimeout(saveT);saveT=setTimeout(save,400);}
@@ -219,14 +217,11 @@ function logIt(o){o.ts=Date.now();G.log.push(o);if(G.log.length>600)G.log=G.log.
 var REPORT_URL="https://script.google.com/macros/s/AKfycbxaEkxaWHspmRutUU0wHo3j60WKd0T9swR6yAbp5ovC_BFO86jleFbeHRuS6cmKJh9Z/exec";
 var sending=false;
 function minToday(){return Math.round((G.time[dkey(Date.now())]||0)/60000);}
-// Ученик: пун извјештај. Остали: анонимна статистика (видљива напомена, може се искључити). Родитељ: ништа.
-function anonOn(){return !G.reportOn&&!G.isParent&&!G.anonOff;}
-function queueRow(r){if(!G.reportOn&&!anonOn())return;r.min=minToday();
- if(G.reportOn)r.uredjaj=G.devName||("уређај "+G.devId);else{r.uredjaj="анон-"+G.devId;r.kanal="analitika";}G.outbox.push(r);if(G.outbox.length>500)G.outbox=G.outbox.slice(-500);}
-function queueTime(){if(!G.reportOn&&!anonOn())return;var k=dkey(Date.now()),m=minToday();if(m>0&&G.minSent[k]!==m){G.minSent[k]=m;queueRow({ts:Date.now(),vrsta:"Вријеме рада",razred:"",zadatak:"",rezim:"",pct:"",napomena:"активно данас "+m+" мин"});}}
+function queueRow(r){if(!G.reportOn)return;r.min=minToday();r.uredjaj=G.devName||("уређај "+G.devId);G.outbox.push(r);if(G.outbox.length>500)G.outbox=G.outbox.slice(-500);}
+function queueTime(){if(!G.reportOn)return;var k=dkey(Date.now()),m=minToday();if(m>0&&G.minSent[k]!==m){G.minSent[k]=m;queueRow({ts:Date.now(),vrsta:"Вријеме рада",razred:"",zadatak:"",rezim:"",pct:"",napomena:"активно данас "+m+" мин"});}}
 // Редови се скидају из реда чекања ПРИЈЕ слања: ако се апликација угаси током слања, не шаљу се поново
 // (иначе би се у табели појавили двапут). Ако слање не успије, враћају се у ред.
-function flushReport(){var url=G.reportUrl||REPORT_URL;if(!url||(!G.reportOn&&!anonOn())||sending||!G.outbox.length||!navigator.onLine)return;sending=true;var batch=G.outbox.splice(0,40);save();
+function flushReport(){var url=G.reportUrl||REPORT_URL;if(!url||!G.reportOn||sending||!G.outbox.length||!navigator.onLine)return;sending=true;var batch=G.outbox.splice(0,40);save();
  fetch(url,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({rows:batch})})
  .then(function(){sending=false;if(G.outbox.length)flushReport();})
  .catch(function(){G.outbox=batch.concat(G.outbox);save();sending=false;});}
@@ -673,13 +668,12 @@ function renderParent(){var s='<div class="top"><button data-g2a="go" data-v="ho
 
 // --- Почетна и област ---
 function walletSum(){var k=0;for(var w in G.wallet)if(G.wallet.hasOwnProperty(w))k+=G.wallet[w];return k;}
-function anonNote(){if(G.reportOn||G.isParent)return "";return '<div class="g2-anon">ℹ️ Апликација биљежи анонимну статистику коришћења (без имена: отварање, минуте, рјешавани задаци и резултат), да би се побољшала. <button data-g2a="anon">'+(G.anonOff?'Укључи':'Искључи')+'</button>'+(G.anonOff?' <i>(искључено)</i>':'')+'</div>';}
 function switchHTML(){return '<div class="g2-switch"><button data-g2a="grade" data-v="1" class="'+(G.grade===1?"on":"")+'">1. разред</button><button data-g2a="grade" data-v="2" class="'+(G.grade===2?"on":"")+'">2. разред</button></div>';}
 function renderHome(){var s='<div class="nsl"><div class="minibar"><div class="logo"><span>💰</span> BookTrainer</div><div class="xpchip">💰 '+walletSum()+' КМ</div></div>'+switchHTML()+'<div class="g2" style="max-width:540px"><h1>2. разред</h1><div class="g2-lead">Књиговодство и практична настава. Области иду редом као у уџбенику.</div>';
  var done=0;TK.forEach(function(t){if(G.stats[t.id]&&G.stats[t.id].best===100)done++;});
  s+='<button class="g2-card" data-g2a="go" data-v="area"><div class="g2-ct"><span class="ic">📒</span>I Пословне књиге двојног књиговодства</div><div class="g2-cd">Дневник, главна књига (Т-конта), пробни биланс, закључак књига</div><div class="g2-cm"><span class="g2-pill ok">✓ '+TK.filter(function(t){return !t.own;}).length+' зад. из уџбеника</span><span class="g2-pill ok">+ '+TK.filter(function(t){return t.own;}).length+' додатни</span><span class="g2-pill">+ вјежбе</span>'+(done?'<span class="g2-pill ok">'+done+' ријешено</span>':'')+'</div></button>';
  [["📈","II Евиденција расхода и прихода и утврђивање резултата"],["⏳","Временска разграничења расхода и прихода"],["🏭","III Евиденција основних средстава"],["🤝","IV Евиденција потраживања и обавеза"],["💵","V Евиденција готовине и готовинских еквивалената"]].forEach(function(x){s+='<div class="g2-card lock"><div class="g2-ct"><span class="ic">'+x[0]+'</span>'+x[1]+'</div><div class="g2-cm"><span class="g2-pill">🔒 Ускоро</span></div></div>';});
- s+=anonNote()+'<div style="text-align:center;margin-top:16px"><button class="btn2" data-g2a="go" data-v="parent">👪 За родитеље</button></div></div></div>';return s;}
+ s+='<div style="text-align:center;margin-top:16px"><button class="btn2" data-g2a="go" data-v="parent">👪 За родитеље</button></div></div></div>';return s;}
 function renderArea(){var s='<div class="top"><button data-g2a="go" data-v="home">← Назад</button><span class="xpchip" style="font-size:11px;color:#fbbf24">💰 '+walletSum()+' КМ</span></div><div class="g2"><h1>📒 Пословне књиге двојног књиговодства</h1><div class="g2-lead">Почни са теоријом и урађеним примјером „Дрина“, па ради задатке из уџбеника. Нове вјежбе можеш правити колико хоћеш.</div>';
  s+='<div class="g2-sec">Учење</div><button class="g2-card" data-g2a="go" data-v="theory"><div class="g2-ct"><span class="ic">📖</span>Теорија укратко</div><div class="g2-cd">Двојно књиговодство, дневник, главна књига, закључак, правило Д/П</div></button>';
  s+='<button class="g2-card" data-g2a="go" data-v="quiz"><div class="g2-ct"><span class="ic">❓</span>Провјерите своје знање</div><div class="g2-cd">14 питања из уџбеника, са одговорима</div></button>';
@@ -738,8 +732,7 @@ document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e
  else if(a==="pinset"){var p=(document.querySelector('[data-g2p="new"]')||{}).value||"";if(!/^\d{4}$/.test(p)){alert("PIN мора имати тачно 4 цифре.");return;}G.pin=p;parentOK=true;save();render();}
  else if(a==="pinok"){var p2=(document.querySelector('[data-g2p="try"]')||{}).value||"";if(p2===G.pin){parentOK=true;render();}else alert("Погрешан PIN.");}
  else if(a==="devsave"){G.devName=((document.querySelector('[data-g2p="dev"]')||{}).value||"").trim().slice(0,30);save();alert("Сачувано.");}
- else if(a==="norep"){G.reportOn=!G.reportOn;G.isParent=!G.reportOn;G.outbox=[];save();render();}
- else if(a==="anon"){G.anonOff=!G.anonOff;if(G.anonOff)G.outbox=G.outbox.filter(function(r){return r.kanal!=="analitika";});save();render();}
+ else if(a==="norep"){G.reportOn=!G.reportOn;if(!G.reportOn)G.outbox=[];save();render();}
  else if(a==="pinlock"){parentOK=false;G.view="home";render();}
 },true);
 
@@ -748,8 +741,7 @@ load();
 var render1=window.render;
 window.render=function(){if(G.grade===2)return renderG2();render1();
  if(S.view==="topics"){var mb=document.querySelector("#app .minibar");if(mb&&!document.querySelector("#app .g2-switch"))mb.insertAdjacentHTML("afterend",switchHTML());
-  var ft=document.querySelector("#app .nfoot");if(ft&&!document.querySelector("#app .g2-par"))ft.insertAdjacentHTML("beforebegin",'<div class="g2-par" style="text-align:center;margin:10px 0"><button class="btn2" data-g2a="grade2parent">👪 За родитеље</button></div>');}
-  var nf=document.querySelector("#app .nfoot");if(nf&&!document.querySelector("#app .g2-anon")&&anonNote())nf.insertAdjacentHTML("beforebegin",anonNote());};
+  var ft=document.querySelector("#app .nfoot");if(ft&&!document.querySelector("#app .g2-par"))ft.insertAdjacentHTML("beforebegin",'<div class="g2-par" style="text-align:center;margin:10px 0"><button class="btn2" data-g2a="grade2parent">👪 За родитеље</button></div>');}};
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest('[data-g2a="grade2parent"]'):null;if(!b)return;e.stopPropagation();G.grade=2;G.view="parent";parentOK=false;render();},true);
 // Биљежење резултата из 1. разреда (за преглед родитеља)
 var dc1=window.doCheck,ds1=window.doShow;
