@@ -717,7 +717,7 @@ document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e
  else if(a==="hideex"){delete G.allEx[G.tid];G.ex=null;save();render();}
  else if(a==="otv"){G.otv7000=v==="1";if(G.res[G.tid])delete G.res[G.tid];render();}
  else if(a==="ex"){G.ex=G.ex===v?null:v;render();}
- else if(a==="addrow"){var t=curT(),sol=solve(t),st=sol.st.filter(function(x){return x.nr===v;})[0];R()[v]=stavRows(st)+1;render();}
+ else if(a==="addrow"){var sn=b.getAttribute("data-s"),t=curT(),sol=solve(t),st=sol.st.filter(function(x){return x.nr===sn;})[0];if(st){R()[sn]=stavRows(st)+1;render();}}
  else if(a==="trow"){var q=v.split("|"),kk="T"+q[0]+q[1];R()[kk]=Math.max(1,tRows(q[0],q[1])+(+q[2]));if(+q[2]<0){var ii=R()[kk];["n","v"].forEach(function(c){delete I()["t-"+q[0]+"-"+q[1]+"-"+ii+"-"+c];});}render();}
  else if(a==="delrow"){var r=+b.getAttribute("data-r"),s2=b.getAttribute("data-s"),t2=curT(),st2=solve(t2).st.filter(function(x){return x.nr===s2;})[0],n=stavRows(st2),im=I();
   for(var i=r;i<n-1;i++){["a","d","p"].forEach(function(c){im["j-"+s2+"-"+i+"-"+c]=im["j-"+s2+"-"+(i+1)+"-"+c]||"";});}
