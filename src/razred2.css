@@ -203,3 +203,13 @@ select.gi{text-align:left;font-weight:600;font-size:12px;padding:6px 4px}
  .g2-dn select.gi{font-size:11px;padding:5px 2px}
  .g2-dn tr.ln.pside .opw,.g2-dn tr.ln.pside .accn{padding-left:8px}
 }
+/* Сијалица уз поље и панел са објашњењем */
+.g2-iw{position:relative;display:block}
+.g2-bulb{position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;border:1px solid rgba(251,191,36,.6);background:#0f172a;font-size:10px;line-height:18px;padding:0;cursor:pointer;z-index:2}
+.g2-fxp{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;max-height:45vh;overflow:auto;z-index:60;background:#0f172a;border:1px solid #fbbf24;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:12px;line-height:1.6;color:#e2e8f0}
+.g2-fxp .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #334155;position:sticky;top:0;background:#0f172a}
+.g2-fxp .hd b{color:#fcd34d;font-size:12px}
+.g2-fxp .hd button{background:#1e293b;border:1px solid #475569;color:#e2e8f0;border-radius:6px;padding:2px 8px;cursor:pointer}
+.g2-fxp .bd{padding:8px 10px 12px}
+.g2-fxp .bd b{color:#fcd34d}.g2-fxp .d{color:#60a5fa;font-weight:700}.g2-fxp .p{color:#f472b6;font-weight:700}
+.g2-lsum{font-size:9px;color:#94a3b8;text-align:right;margin-top:2px;white-space:nowrap}

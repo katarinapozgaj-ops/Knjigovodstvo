@@ -1482,6 +1482,16 @@ select.gi{text-align:left;font-weight:600;font-size:12px;padding:6px 4px}
  .g2-dn select.gi{font-size:11px;padding:5px 2px}
  .g2-dn tr.ln.pside .opw,.g2-dn tr.ln.pside .accn{padding-left:8px}
 }
+/* Сијалица уз поље и панел са објашњењем */
+.g2-iw{position:relative;display:block}
+.g2-bulb{position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;border:1px solid rgba(251,191,36,.6);background:#0f172a;font-size:10px;line-height:18px;padding:0;cursor:pointer;z-index:2}
+.g2-fxp{position:fixed;left:8px;right:8px;bottom:8px;max-width:620px;margin:0 auto;max-height:45vh;overflow:auto;z-index:60;background:#0f172a;border:1px solid #fbbf24;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:12px;line-height:1.6;color:#e2e8f0}
+.g2-fxp .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #334155;position:sticky;top:0;background:#0f172a}
+.g2-fxp .hd b{color:#fcd34d;font-size:12px}
+.g2-fxp .hd button{background:#1e293b;border:1px solid #475569;color:#e2e8f0;border-radius:6px;padding:2px 8px;cursor:pointer}
+.g2-fxp .bd{padding:8px 10px 12px}
+.g2-fxp .bd b{color:#fcd34d}.g2-fxp .d{color:#60a5fa;font-weight:700}.g2-fxp .p{color:#f472b6;font-weight:700}
+.g2-lsum{font-size:9px;color:#94a3b8;text-align:right;margin-top:2px;white-space:nowrap}
 </style><script>
 // ===== 2. РАЗРЕД — Пословне књиге двојног књиговодства =====
 // Самосталан модул: има своје стање (G), своје чување и свој приказ.
@@ -1549,8 +1559,8 @@ var K={
  otplKobs:{D:"kobs",P:"ziro",op:"за отплату кредита",tx:"Са жиро-рачуна је враћен дио кредита за обртна средства од {a} КМ.",why:"Враћен је дио кредита: дуг према банци се смањује, а новац одлази са жиро-рачуна."},
  kredKobsZ:{D:"ziro",P:"kobs",op:"за одобрени кредит",tx:"Банка је одобрила кредит за обртна средства и износ од {a} КМ пренијела на жиро-рачун.",why:"Банка је уплатила новац на наш жиро-рачун, па се жиро-рачун повећава. Тај новац морамо вратити, па расте и обавеза према банци (кредит)."},
  kredKosZ:{D:"ziro",P:"kos",op:"за одобрени кредит",tx:"Банка је одобрила кредит за основна средства и износ од {a} КМ пренијела на жиро-рачун.",why:"Банка је уплатила новац на наш жиро-рачун, па се жиро-рачун повећава. Тај новац морамо вратити, па расте и обавеза према банци (кредит)."},
- ustup:{D:"kap",P:"$",op:"за уступљено средство без накнаде",tx:"Другом предузећу {s} без накнаде, вриједност {a} КМ.",why:"Средство је дато <b>без накнаде</b>: ништа нисмо добили заузврат. Средство се смањује, а предузеће је сиромашније, па се смањује и сопствени капитал."},
- prim:{D:"$",P:"kap",op:"за примљено средство без накнаде",tx:"Од другог предузећа без накнаде {s}, вриједност {a} КМ.",why:"Средство смо добили <b>без накнаде</b> и не морамо га плаћати. Средство се повећава, а расте и сопствени капитал."},
+ ustup:{D:"kap",P:"$",op:"за уступљено средство без накнаде",tx:"Другом предузећу {s} без накнаде, вриједност {a} КМ.",why:"Средство је дато <b>без накнаде</b>: ништа нисмо добили заузврат. Средство се смањује, а предузеће је сиромашније, па се смањује и основни капитал."},
+ prim:{D:"$",P:"kap",op:"за примљено средство без накнаде",tx:"Од другог предузећа без накнаде {s}, вриједност {a} КМ.",why:"Средство смо добили <b>без накнаде</b> и не морамо га плаћати. Средство се повећава, а расте и основни капитал."},
  matProiz:{D:"prt",P:"mat",op:"за издат материјал у производњу",tx:"На основу требовања издат је материјал у производњу у вриједности од {a} КМ.",why:"Материјал је отишао из магацина у производњу. Материјал се смањује, а вриједност производње у току се повећава."},
  zavrProiz:{D:"gp",P:"prt",op:"за завршене готове производе",tx:"Завршена је производња и готови производи су предати на залихе у вриједности од {a} КМ.",why:"Производња је завршена: готови производи се повећавају, а производња у току се смањује."},
  gotKmat:{D:"kmat",P:"blag",op:"за купљени канцеларијски материјал",tx:"У готову је купљен канцеларијски материјал за {a} КМ.",why:"Купљено у готову: канцеларијски материјал се повећава, а новац у благајни се смањује."},
@@ -1796,7 +1806,41 @@ function R(){if(!G.rows[G.tid])G.rows[G.tid]={};return G.rows[G.tid];}
 function chk(){var r=G.res[G.tid];return r?r.m:null;}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function cls(k){var m=chk();if(!m||m[k]===undefined)return "gi";return m[k]?"gi ok":"gi bad";}
-function inp(k,ph,extra){var v=I()[k]||"";return '<input class="'+cls(k)+'" data-g="'+k+'" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="'+(ph||"·")+'"'+(extra||"")+'>';}
+var FX={};
+function inp(k,ph,extra){var v=I()[k]||"";var h='<input class="'+cls(k)+'" data-g="'+k+'" inputmode="decimal" autocomplete="off" value="'+esc(v)+'" placeholder="'+(ph||"·")+'"'+(extra||"")+'>';
+ if(S.learn&&FX[k])h='<span class="g2-iw">'+h+'<button class="g2-bulb" data-g2a="ex" data-v="f:'+k+'" title="Објасни">💡</button></span>';
+ return h;}
+// Живи збир онога што је ученик уписао (само у Учењу), испод збирних поља
+function sumBox(keys,base){if(!S.learn)return "";return '<div class="g2-lsum" data-sumkeys="'+keys.join(",")+'" data-sumbase="'+(base||0)+'"></div>';}
+function updSums(){var els=document.querySelectorAll("[data-sumkeys]");for(var i=0;i<els.length;i++){var ks=els[i].getAttribute("data-sumkeys").split(","),t=+els[i].getAttribute("data-sumbase")||0;ks.forEach(function(k){if(k)t+=pv(I()[k]);});els[i].textContent="Σ твој збир: "+fmt(Math.round(t*100)/100);}}
+// Објашњење за свако поље: тачан одговор и како се до њега долази
+function buildFx(t,sol){var F={},b=function(x){return "<b>"+x+"</b>";},sd=function(x){return x==="D"?"<span class='d'>ДУГУЈЕ</span>":"<span class='p'>ПОТРАЖУЈЕ</span>";};
+ function lab(nr){return /^0/.test(nr)?"ПС":nr+")";}
+ if(sol.kap!=null)F["b-kap"]=["Основни капитал","Тачно: "+b(fmt(sol.kap))+"<br>Капитал = актива − обавезе = "+fmt(sol.sumA)+" − "+fmt(sol.sumA-sol.kap)+" = "+b(fmt(sol.kap))];
+ F["b-sa"]=["Укупна актива","Тачно: "+b(fmt(sol.sumA))+"<br>"+sol.Aa.map(function(a){return an(a)+" "+fmt(sol.ps[a]);}).join(" + ")];
+ F["b-sp"]=["Укупна пасива","Тачно: "+b(fmt(sol.sumP))+"<br>"+sol.Pa.map(function(a){return an(a)+" "+fmt(sol.ps[a]);}).join(" + ")+"<br>Мора бити једнако активи."];
+ sol.st.forEach(function(st){var lines=st.D.map(function(x){return [x[0],"D",x[1]];}).concat(st.P.map(function(x){return [x[0],"P",x[1]];}));
+  var all=lines.map(function(l){return "• "+knr(l[0])+" "+an(l[0])+" → "+sd(l[1])+" "+fmt(l[2]);}).join("<br>");
+  var n=Math.max(stavRows(st),lines.length);
+  for(var r=0;r<n;r++){var l=lines[r],head=l?"Ред "+(r+1)+": "+b(knr(l[0])+" "+an(l[0]))+" → "+sd(l[1])+" "+b(fmt(l[2])):"Овај став има "+lines.length+" реда, овај ред остави празан.";
+   var body=head+"<br><br><b>Цијели став "+st.nr+".</b><br>"+all+(st.why?"<div style='margin-top:6px'>"+st.why+"</div>":"");
+   ["k","d","p"].forEach(function(c){F["j-"+st.nr+"-"+r+"-"+c]=["Став "+st.nr+", ред "+(r+1),body];});}
+  F["j-"+st.nr+"-op"]=["Опис става "+st.nr,"Нпр.: "+b(st.op)+"<br>Опис се пише испод конта, почиње са „за …“."];});
+ F["j-td"]=["Промет за пренос — дугује","Тачно: "+b(fmt(sol.totD))+"<br>Збир свих износа у колони дугује, од става 0 до посљедње промјене."];
+ F["j-tp"]=["Промет за пренос — потражује","Тачно: "+b(fmt(sol.totP))+"<br>Мора бити једнак промету дугује."];
+ sol.accs.forEach(function(a){var L=sol.led[a],ex=ledExpl(a,L);
+  ["D","P"].forEach(function(side){var n=Math.max(tRows(a,side),L[side].length);for(var i=0;i<n;i++){var x=L[side][i];
+   var h=(x?"Ставка "+(i+1)+": "+b(lab(x[0]))+" износ "+b(fmt(x[1])):"На овој страни нема више ставки, остави празно.")+"<br><br>"+ex;
+   F["t-"+a+"-"+side+"-"+i+"-n"]=F["t-"+a+"-"+side+"-"+i+"-v"]=[kfull(a)+" — "+(side==="D"?"дугује":"потражује"),h];}});
+  F["g-"+a+"-pd"]=[kfull(a)+" — промет дугује","Тачно: "+b(fmt(L.pd))+"<br><br>"+ex];
+  F["g-"+a+"-pp"]=[kfull(a)+" — промет потражује","Тачно: "+b(fmt(L.pp))+"<br><br>"+ex];
+  [["pd","бруто дугује"],["pp","бруто потражује"],["sd","салдо дугује"],["sp","салдо потражује"]].forEach(function(c){F["p-"+a+"-"+c[0]]=[kfull(a)+" — "+c[1],"Тачно: "+b(L[c[0]]?fmt(L[c[0]]):"празно (црта)")+"<br><br>"+ex];});});
+ [["pd","бруто дугује"],["pp","бруто потражује"],["sd","салдо дугује"],["sp","салдо потражује"]].forEach(function(c){F["p-t-"+c[0]]=["Пробни биланс — збир ("+c[1]+")","Тачно: "+b(fmt(sol.bruto[c[0]]))+"<br>"+(c[0]==="pd"||c[0]==="pp"?"Збир промета свих конта = промет дневника ("+fmt(sol.totD)+").":"Збир салда дугује = збир салда потражује.")];});
+ if(sol.close){sol.close.D.forEach(function(x){var h="Тачно: "+b(fmt(x[1]))+" на "+sd("D")+"<br>"+an(x[0])+" је пасивно конто: салдо је на потражној страни, па се за изравнање пише на дугује.";F["z-"+x[0]+"-d"]=F["z-"+x[0]+"-p"]=[kfull(x[0])+" — салдо за изравнање",h];F["k-"+x[0]]=[an(x[0])+" — крајњи биланс","Тачно: "+b(fmt(x[1]))+"<br>Салдо конта послије свих промјена."];});
+  sol.close.P.forEach(function(x){var h="Тачно: "+b(fmt(x[1]))+" на "+sd("P")+"<br>"+an(x[0])+" је активно конто: салдо је на дуговној страни, па се за изравнање пише на потражује.";F["z-"+x[0]+"-d"]=F["z-"+x[0]+"-p"]=[kfull(x[0])+" — салдо за изравнање",h];F["k-"+x[0]]=[an(x[0])+" — крајњи биланс","Тачно: "+b(fmt(x[1]))+"<br>Салдо конта послије свих промјена."];});
+  F["z-ka"]=["Крајњи биланс — актива","Тачно: "+b(fmt(sol.endA))+"<br>"+sol.close.P.map(function(x){return fmt(x[1]);}).join(" + ")];
+  F["z-kp"]=["Крајњи биланс — пасива","Тачно: "+b(fmt(sol.endP))+"<br>"+sol.close.D.map(function(x){return fmt(x[1]);}).join(" + ")];}
+ return F;}
 function accSel(k,showOtv){var v=I()[k]||"";var s='<select class="'+cls(k)+'" data-g="'+k+'"><option value="">— изабери конто —</option><optgroup label="Актива (средства)">';
  keysOf("A").forEach(function(a){s+='<option value="'+a+'"'+(v===a?" selected":"")+'>'+ash(a)+'</option>';});
  s+='</optgroup><optgroup label="Пасива (извори средстава)">';
@@ -1857,7 +1901,7 @@ function doCheck2(){
   var f=filledAny(keys.concat(["g-"+a+"-pd","g-"+a+"-pp"]));
   ["pd","pp"].forEach(function(c){var ok=f&&eq(pv(inpm["g-"+a+"-"+c]),L[c]);m["g-"+a+"-"+c]=ok;tab.g[1]++;if(ok)tab.g[0]++;else allOk=false;});
   m["T-"+a]=allOk;
-  if(!allOk)errs.push({tb:"g",l:an(a)+" — Т-конто",r:"Д: "+(L.D.map(function(x){return x[0]+".) "+fmt(x[1]);}).join(", ")||"—")+" | П: "+(L.P.map(function(x){return x[0]+".) "+fmt(x[1]);}).join(", ")||"—")+" | промет "+fmt(L.pd)+" / "+fmt(L.pp),e:ledExpl(a,L)});});
+  if(!allOk)errs.push({tb:"g",l:an(a)+" — Т-конто",r:"Д: "+(L.D.map(function(x){return (/^0/.test(x[0])?"ПС":x[0]+".)")+" "+fmt(x[1]);}).join(", ")||"—")+" | П: "+(L.P.map(function(x){return (/^0/.test(x[0])?"ПС":x[0]+".)")+" "+fmt(x[1]);}).join(", ")||"—")+" | промет "+fmt(L.pd)+" / "+fmt(L.pp),e:ledExpl(a,L)});});
  // 4) пробни биланс
  sol.accs.forEach(function(a){var L=sol.led[a],f=filledAny(["pd","pp","sd","sp"].map(function(c){return "p-"+a+"-"+c;}));
   ["pd","pp","sd","sp"].forEach(function(c){mark("p-"+a+"-"+c,f&&eq(pv(inpm["p-"+a+"-"+c]),L[c]),"p",an(a)+" — "+{pd:"бруто дугује",pp:"бруто потражује",sd:"салдо дугује",sp:"салдо потражује"}[c],L[c]?fmt(L[c]):"– (празно)",ledExpl(a,L));});});
@@ -1886,7 +1930,7 @@ function errSummary(errs,inpm){
  errs.forEach(function(e){var l=e.l;if(e.tb==="j")l=l.replace(/^Став /,"").replace(/ \(.*\)$/,"");else if(e.tb!=="b")l=l.replace(/^Крајњи биланс — /,"").split(" — ")[0];if(!by[e.tb])by[e.tb]=[];if(by[e.tb].indexOf(l)<0)by[e.tb].push(l);});
  var out=["b","j","g","p","z"].filter(function(k){return by[k];}).map(function(k){var l=by[k],n=l.length;return names[k]+": "+n+(n===1?" грешка":n<5?" грешке":" грешака")+" ("+(k==="j"?"став ":"")+l.slice(0,4).join(", ")+(n>4?"…":"")+")";}).join(" · ");
  return out.length>450?out.slice(0,447)+"…":out;}
-function ledExpl(a,L){var f=function(arr){return arr.length?arr.map(function(x){return x[0]+".) "+fmt(x[1]);}).join(" + "):"—";};
+function ledExpl(a,L){var f=function(arr){return arr.length?arr.map(function(x){return (/^0/.test(x[0])?"ПС":x[0]+".)")+" "+fmt(x[1]);}).join(" + "):"—";};
  var h="<b>"+an(a)+"</b><br>Дугује: "+f(L.D)+" = <b>"+fmt(L.pd)+"</b><br>Потражује: "+f(L.P)+" = <b>"+fmt(L.pp)+"</b><br>";
  if(L.sd)h+="Салдо = "+fmt(L.pd)+" − "+fmt(L.pp)+" = <b>"+fmt(L.sd)+"</b> на дуговној страни (дугује је веће).";
  else if(L.sp)h+="Салдо = "+fmt(L.pp)+" − "+fmt(L.pd)+" = <b>"+fmt(L.sp)+"</b> на потражној страни (потражује је веће).";
@@ -1917,12 +1961,15 @@ function tabBilans(t,sol){var s='<div class="g2-box"><h3>Почетни била
  s+='</div>';
  // Биланс у облику из књиге: Актива | Пасива
  var A=[],P=[];t.ps.forEach(function(x,i){var sd=I()["b-s-"+i];var v=x.v==null?(I()["b-kap"]?pv(I()["b-kap"]):null):x.v;if(sd==="A")A.push([x.l,v]);else if(sd==="P")P.push([x.l,v]);});
+ var sA={k:[],v:0},sP={k:[],v:0};t.ps.forEach(function(x,i){var sd2=I()["b-s-"+i],o=sd2==="A"?sA:sd2==="P"?sP:null;if(!o)return;if(x.v==null)o.k.push("b-kap");else o.v+=x.v;});
  var n=Math.max(A.length,P.length,1);
  s+='<div class="g2-box"><h3 style="text-align:center">Почетни биланс</h3><div class="g2-tw"><table class="g2-tab g2-bil"><tr><th colspan="3">Актива</th><th colspan="3">Пасива</th></tr><tr><th>Р.б.</th><th>Средства по саставу</th><th class="n">Износ</th><th>Р.б.</th><th>Сред. према изворима</th><th class="n">Износ</th></tr>';
  for(var i=0;i<n;i++){var a=A[i],p=P[i];s+='<tr><td>'+(a?(i+1)+".":"")+'</td><td>'+(a?a[0]:"")+'</td><td class="n">'+(a&&a[1]!=null?fmt(a[1]):"")+'</td><td class="bl">'+(p?(i+1)+".":"")+'</td><td>'+(p?p[0]:"")+'</td><td class="n">'+(p&&p[1]!=null?fmt(p[1]):"")+'</td></tr>';}
- s+='<tr class="sum"><td></td><td>Укупно</td><td class="n">'+inp("b-sa")+'</td><td class="bl"></td><td>Укупно</td><td class="n">'+inp("b-sp")+'</td></tr></table></div>';
+ s+='<tr class="sum"><td></td><td>Укупно</td><td class="n">'+inp("b-sa")+sumBox(sA.k,sA.v)+'</td><td class="bl"></td><td>Укупно</td><td class="n">'+inp("b-sp")+sumBox(sP.k,sP.v)+'</td></tr></table></div>';
  if(S.learn){s+='<div style="margin-top:4px">'+exBtn("b-sum")+'</div>'+exBox("b-sum","Актива = "+sol.Aa.map(function(a){return fmt(sol.ps[a]);}).join(" + ")+" = <b>"+fmt(sol.sumA)+"</b><br>"+(sol.kap!=null?"Обавезе = "+sol.Pa.filter(function(a){return a!=="kap";}).map(function(a){return fmt(sol.ps[a]);}).join(" + ")+" = "+fmt(sol.sumA-sol.kap)+"<br>Капитал = актива − обавезе = "+fmt(sol.sumA)+" − "+fmt(sol.sumA-sol.kap)+" = <b>"+fmt(sol.kap)+"</b><br>":"")+"Пасива = "+sol.Pa.map(function(a){return fmt(sol.ps[a]);}).join(" + ")+" = <b>"+fmt(sol.sumP)+"</b><br>Актива и пасива морају бити <b>једнаке</b>.");}
  return s+'</div>';}
+function jKeys(sol,c){var k=[];sol.st.forEach(function(st){for(var r=0;r<stavRows(st);r++)k.push("j-"+st.nr+"-"+r+"-"+c);});return k;}
+function tKeys(a,side){var k=[];for(var i=0;i<tRows(a,side);i++)k.push("t-"+a+"-"+side+"-"+i+"-v");return k;}
 function tabDnevnik(t,sol){var s='<div class="g2-note">Дневник као у књизи: у колону <b>Опис</b> изабери конто, а износ упиши у <span style="color:#60a5fa;font-weight:700">Дугује</span> или <span style="color:#f472b6;font-weight:700">Потражује</span>. Конто које потражује аутоматски се увуче. На крају става упиши опис „за …“. Сложен став: „+ ред“.'+(G.otv7000?' Отварање радиш у два става преко конта <b>Отварање главне књиге</b>.':'')+'</div>';
  var rs=G.res[G.tid];
  s+='<div class="g2-dnw"><table class="g2-dn"><thead><tr><th class="rb">Р.бр.</th><th class="dt">Датум</th><th class="kn">Бр. к.</th><th>Опис</th><th class="n d">Дугује</th><th class="n p">Потражује</th></tr></thead>';
@@ -1933,7 +1980,7 @@ function tabDnevnik(t,sol){var s='<div class="g2-note">Дневник као у 
   s+='<tr class="zar"><td class="rb"></td><td class="dt"></td><td class="kn"></td><td class="op"><input class="gi g2-opis" data-g="j-'+st.nr+'-op" value="'+esc(I()["j-"+st.nr+"-op"]||"")+'" placeholder="за …" autocomplete="off"></td><td colspan="2"><div class="g2-jfoot"><button class="g2-add" data-g2a="addrow" data-s="'+st.nr+'">+ ред</button><span class="g2-bal" data-bal="'+st.nr+'"></span></div></td></tr>';
   if(S.learn)s+='<tr class="exr"><td colspan="6">'+exBtn("st-"+st.nr)+exBox("st-"+st.nr,stavExpl(st)+(G.allEx[G.tid]?"":"<div style='margin-top:4px;color:#94a3b8'>Опис: "+st.op+"</div>"))+'</td></tr>';
   s+='</tbody>';});
- s+='<tbody><tr class="sum"><td class="rb"></td><td class="dt"></td><td class="kn"></td><td>Промет за пренос</td><td class="n">'+inp("j-td")+'</td><td class="n">'+inp("j-tp")+'</td></tr></tbody></table></div>';
+ s+='<tbody><tr class="sum"><td class="rb"></td><td class="dt"></td><td class="kn"></td><td>Промет за пренос</td><td class="n">'+inp("j-td")+sumBox(jKeys(sol,"d"))+'</td><td class="n">'+inp("j-tp")+sumBox(jKeys(sol,"p"))+'</td></tr></tbody></table></div>';
  if(S.learn)s+='<div style="margin-top:6px">'+exBtn("j-t")+'</div>'+exBox("j-t","Саберемо све износе из колоне дугује у свим ставовима = <b>"+fmt(sol.totD)+"</b>, па исто за потражује = <b>"+fmt(sol.totP)+"</b>. У књизи се овај збир пише као „Пренос на страну 2“. Ако су једнаки, дневник је у равнотежи (начело двострукости).");
  return s;}
 function tabGK(t,sol){var s='<div class="g2-note">Главна књига као у свесци: за свако конто Т-конто. Сваки став из дневника пренеси на конто: лијево <b>број става</b> (почетно стање = <b>ПС</b>), десно <b>износ</b>, на страну на којој је у дневнику. На дну упиши <b>промет</b> (збир сваке стране).</div><div class="g2-tgrid">';
@@ -1942,7 +1989,7 @@ function tabGK(t,sol){var s='<div class="g2-note">Главна књига као
   s+='<div class="g2-T'+c+'"><div class="g2-th"><span>Д</span><b>'+kfull(a)+'</b><span>П</span></div><div class="g2-Tb">';
   ["D","P"].forEach(function(side){var n=tRows(a,side);s+='<div class="sd">';for(var i=0;i<n;i++){var b="t-"+a+"-"+side+"-"+i;s+='<div class="te">'+inp(b+"-n","ПС/бр.",' inputmode="text" style="width:44px;text-align:center"')+inp(b+"-v")+'</div>';}
    s+='<div class="tbtn"><button class="g2-add" data-g2a="trow" data-v="'+a+'|'+side+'|1">+</button>'+(n>1?'<button class="g2-add" data-g2a="trow" data-v="'+a+'|'+side+'|-1">−</button>':'')+'</div></div>';});
-  s+='</div><div class="g2-Tsum"><div>'+inp("g-"+a+"-pd","промет")+'</div><div>'+inp("g-"+a+"-pp","промет")+'</div></div>';
+  s+='</div><div class="g2-Tsum"><div>'+inp("g-"+a+"-pd","промет")+sumBox(tKeys(a,"D"))+'</div><div>'+inp("g-"+a+"-pp","промет")+sumBox(tKeys(a,"P"))+'</div></div>';
   if(S.learn)s+='<div style="margin-top:6px">'+exBtn("g-"+a)+'</div>'+exBox("g-"+a,ledExpl(a,L));
   s+='</div>';});
  return s+'</div>';}
@@ -1950,7 +1997,7 @@ function tabProbni(t,sol){var s='<div class="g2-note">Пробни биланс 
  s+='<div class="g2-tw"><table class="g2-tab g2-pb"><tr><th rowspan="2" class="rb">Р.бр.</th><th rowspan="2" class="kn">Бр. к.</th><th rowspan="2">Назив конта</th><th colspan="2" style="text-align:center">Бруто биланс</th><th colspan="2" style="text-align:center">Салдо биланс</th></tr><tr><th class="n">Дугује</th><th class="n">Потражује</th><th class="n">Дугује</th><th class="n">Потражује</th></tr>';
  sol.accs.forEach(function(a,i){s+='<tr><td class="rb">'+(i+1)+'.</td><td class="kn">'+knr(a)+'</td><td>'+an(a)+(S.learn?' '+'<button class="g2-exb" style="padding:2px 5px" data-g2a="ex" data-v="p-'+a+'">💡</button>':'')+'</td>';["pd","pp","sd","sp"].forEach(function(c){s+='<td class="n">'+inp("p-"+a+"-"+c)+'</td>';});s+='</tr>';
   if(S.learn&&isOpen("p-"+a))s+='<tr><td colspan="7">'+exBox("p-"+a,ledExpl(a,sol.led[a]))+'</td></tr>';});
- s+='<tr class="sum"><td class="rb"></td><td class="kn"></td><td>Збир</td>';["pd","pp","sd","sp"].forEach(function(c){s+='<td class="n">'+inp("p-t-"+c)+'</td>';});s+='</tr></table></div>';
+ s+='<tr class="sum"><td class="rb"></td><td class="kn"></td><td>Збир</td>';["pd","pp","sd","sp"].forEach(function(c){s+='<td class="n">'+inp("p-t-"+c)+sumBox(sol.accs.map(function(a){return "p-"+a+"-"+c;}))+'</td>';});s+='</tr></table></div>';
  if(S.learn)s+='<div style="margin-top:6px">'+exBtn("p-t")+'</div>'+exBox("p-t","Контрола: збир бруто дугује = збир бруто потражује = промет дневника (<b>"+fmt(sol.totD)+"</b>). Збир салда дугује = збир салда потражује (<b>"+fmt(sol.bruto.sd)+"</b>).");
  return s;}
 function tabZak(t,sol){var c=sol.close,s='<div class="g2-note">Закључак као у књизи: у дневник се уноси сложен став „за салдо за изравнање“. Салдо сваког конта упиши на <b>мању</b> страну: пасивна конта на <b>дугује</b>, активна на <b>потражује</b>. Затим састави <b>крајњи биланс</b>.</div>';
@@ -1962,7 +2009,7 @@ function tabZak(t,sol){var c=sol.close,s='<div class="g2-note">Закључак 
  if(S.learn)s+='<tr class="exr"><td colspan="6">'+exBtn("z-st")+exBox("z-st",stavExpl(c))+'</td></tr>';
  s+='</tbody></table></div>';
  var A=c.P.map(function(x){return x[0];}).sort(byO),P=c.D.map(function(x){return x[0];}).sort(byO);
- function side(list,title,lab,key){var h='<table class="g2-tab g2-kb"><tr><th colspan="3">'+title+'</th></tr><tr><th>Р.б.</th><th>'+lab+'</th><th class="n">Износ</th></tr>';list.forEach(function(a,i){h+='<tr><td>'+(i+1)+'.</td><td>'+an(a)+'</td><td class="n">'+inp("k-"+a)+'</td></tr>';});return h+'<tr class="sum"><td></td><td>Укупно</td><td class="n">'+inp(key)+'</td></tr></table>';}
+ function side(list,title,lab,key){var h='<table class="g2-tab g2-kb"><tr><th colspan="3">'+title+'</th></tr><tr><th>Р.б.</th><th>'+lab+'</th><th class="n">Износ</th></tr>';list.forEach(function(a,i){h+='<tr><td>'+(i+1)+'.</td><td>'+an(a)+'</td><td class="n">'+inp("k-"+a)+'</td></tr>';});return h+'<tr class="sum"><td></td><td>Укупно</td><td class="n">'+inp(key)+sumBox(list.map(function(a){return "k-"+a;}))+'</td></tr></table>';}
  s+='<div class="g2-box"><h3 style="text-align:center">Крајњи биланс</h3><div class="g2-kbw">'+side(A,"Актива","Средства по саставу","z-ka")+side(P,"Пасива","Сред. према изворима","z-kp")+'</div>';
  if(S.learn)s+='<div style="margin-top:6px">'+exBtn("z-kb")+'</div>'+exBox("z-kb","Крајњи биланс чине салда конта послије свих промјена (иста као у закључном ставу). Актива = "+c.P.map(function(x){return fmt(x[1]);}).join(" + ")+" = <b>"+fmt(sol.endA)+"</b>. Пасива = "+c.D.map(function(x){return fmt(x[1]);}).join(" + ")+" = <b>"+fmt(sol.endP)+"</b>.");
  s+='</div>';
@@ -2014,7 +2061,7 @@ function tabSol(t,sol){var s='';
  return s;}
 
 function renderTask(){var t=curT();if(!t){G.view="area";return renderG2();}
- var sol=solve(t),rs=G.res[G.tid];
+ var sol=solve(t),rs=G.res[G.tid];FX=S.learn?buildFx(t,sol):{};
  var tabs=[["b","1) Биланс"],["j","2) Дневник"],["g","3) Главна књига"],["p","4) Пробни биланс"]];if(t.close)tabs.push(["z","5) Закључак"]);
  if(S.learn)tabs.push(["s","📘 Рјешење"]);
  if(!tabs.some(function(x){return x[0]===G.tab;}))G.tab="b";
@@ -2032,6 +2079,7 @@ function renderTask(){var t=curT();if(!t){G.view="area";return renderG2();}
    var er=rs.errs.filter(function(e){return e.tb===G.tab;});
    if(er.length){s+='<div class="errpanel"><div class="eptitle">❌ Грешке на овој картици ('+er.length+')</div>';
     er.slice(0,40).forEach(function(e){s+='<div class="eritem"><div class="erloc">'+e.l+'</div>'+(S.learn?'<div class="erright">Тачно: '+e.r+'</div><div class="erexp">'+e.e+'</div>':'<div class="erexp">У тест режиму рјешење се не приказује. Пребаци на Учење или притисни „Одговори“.</div>')+'</div>';});s+='</div>';}}}
+ if(G.ex&&G.ex.indexOf("f:")===0&&FX[G.ex.slice(2)]){var fx=FX[G.ex.slice(2)];s+='<div class="g2-fxp"><div class="hd"><b>💡 '+fx[0]+'</b><button data-g2a="ex" data-v="'+esc(G.ex)+'">✕</button></div><div class="bd">'+fx[1]+'</div></div>';}
  return s+'</div>';}
 
 // --- Теорија ---
@@ -2129,7 +2177,7 @@ function renderArea(){var s='<div class="top"><button data-g2a="go" data-v="home
 
 function renderG2(){var el=document.getElementById("app");if(!el)return;var h;
  if(G.view==="task")h=renderTask();else if(G.view==="area")h=renderArea();else if(G.view==="theory")h=renderTheory();else if(G.view==="quiz")h=renderQuiz();else if(G.view==="drill")h=renderDrill();else if(G.view==="parent")h=renderParent();else h=renderHome();
- el.innerHTML=h;updBal();saveSoon();}
+ el.innerHTML=h;updBal();updSums();saveSoon();}
 function updBal(){if(G.view!=="task"||G.tab!=="j")return;var els=document.querySelectorAll("[data-bal]");for(var i=0;i<els.length;i++){var nr=els[i].getAttribute("data-bal"),d=0,p=0;
  var ins=document.querySelectorAll('[data-g^="j-'+nr+'-"]');for(var j=0;j<ins.length;j++){var k=ins[j].getAttribute("data-g");if(/-d$/.test(k))d+=pv(ins[j].value);else if(/-p$/.test(k))p+=pv(ins[j].value);}
  if(!d&&!p){els[i].textContent="";els[i].className="g2-bal";continue;}var ok=Math.abs(d-p)<0.5;els[i].textContent="Д "+fmt(d)+(ok?" = ":" ≠ ")+"П "+fmt(p)+(ok?" ✓":"");els[i].className="g2-bal "+(ok?"ok":"bad");}}
@@ -2138,7 +2186,7 @@ function updBal(){if(G.view!=="task"||G.tab!=="j")return;var els=document.queryS
 // На телефону се текст задатка скупи чим ученик почне да уписује
 document.addEventListener("focusin",function(e){if(G.grade!==2||window.innerWidth>700)return;var t=e.target;if(!t||!t.classList||!t.classList.contains("gi"))return;var el=document.querySelector(".tt");if(el&&!el.classList.contains("tt-min")){el.classList.add("tt-min");var a=el.querySelector(".tt-arr");if(a)a.textContent="▼";}});
 function rerender(){render();}
-document.addEventListener("input",function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute("data-g");if(k&&G.grade===2){I()[k]=e.target.value;if(k.indexOf("j-")===0)updBal();
+document.addEventListener("input",function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute("data-g");if(k&&G.grade===2){I()[k]=e.target.value;if(k.indexOf("j-")===0)updBal();updSums();
  var mk=/^(j-.+-\d+)-k$/.exec(k);if(mk){var ak=byNr(e.target.value);if(ak){I()[mk[1]+"-a"]=ak;var se=document.querySelector('[data-g="'+mk[1]+'-a"]');if(se)se.value=ak;}}
  var m=/^(j-.+-\d+|z-[a-z]+)-[dp]$/.exec(k);if(m){var tr=e.target.closest("tr");if(tr){var b=m[1],d=String(I()[b+"-d"]||"").trim(),p=String(I()[b+"-p"]||"").trim();tr.classList.toggle("pside",!!p&&!d);}}
  saveSoon();}});
