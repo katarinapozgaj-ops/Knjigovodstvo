@@ -194,7 +194,9 @@ TK.push({id:"m301",own:true,title:"Мој примјер 1 — „Козара�
 var G={grade:1,view:"home",tid:null,tab:"b",inp:{},rows:{},res:{},stats:{},wallet:{},gen:null,otv7000:true,fmtKnjiga:1,fmtSveska:1,ex:null,drill:null,dst:{n:0,ok:0,streak:0,best:0},quiz:{},time:{},log:[],pin:null,outbox:[],minSent:{},devId:Math.random().toString(36).slice(2,6),devName:"",allEx:{}};
 var parentOK=false,pinTry="",pinNew="";
 function load(){try{var r=localStorage.getItem(G2KEY);if(r){var d=JSON.parse(r);for(var k in d)if(d.hasOwnProperty(k))G[k]=d[k];}}catch(e){}G.ex=null;if(G.view==="parent")G.view="home";
- try{if(/[?&]roditelj\b/.test(location.search)){G.noReport=true;G.outbox=[];if(!G.devName)G.devName="Мама";history.replaceState(null,"",location.pathname);}}catch(e){}if(!G.fmtSveska){G.fmtSveska=1;G.fmtKnjiga=1;G.otv7000=true;}}
+ if(G.reportOn===undefined)G.reportOn=(G.devId==="sgvy"&&!G.noReport);
+ try{if(/[?&]roditelj\b/.test(location.search)){G.reportOn=false;G.outbox=[];if(!G.devName)G.devName="Мама";history.replaceState(null,"",location.pathname);}
+  if(/[?&]izvjestaj\b/.test(location.search)){G.reportOn=true;history.replaceState(null,"",location.pathname);}}catch(e){}if(!G.fmtSveska){G.fmtSveska=1;G.fmtKnjiga=1;G.otv7000=true;}}
 var saveT=null;
 function save(){try{localStorage.setItem(G2KEY,JSON.stringify(G));}catch(e){}}
 function saveSoon(){if(saveT)clearTimeout(saveT);saveT=setTimeout(save,400);}
@@ -215,11 +217,11 @@ function logIt(o){o.ts=Date.now();G.log.push(o);if(G.log.length>600)G.log=G.log.
 var REPORT_URL="https://script.google.com/macros/s/AKfycbxaEkxaWHspmRutUU0wHo3j60WKd0T9swR6yAbp5ovC_BFO86jleFbeHRuS6cmKJh9Z/exec";
 var sending=false;
 function minToday(){return Math.round((G.time[dkey(Date.now())]||0)/60000);}
-function queueRow(r){if(G.noReport)return;r.min=minToday();r.uredjaj=G.devName||("уређај "+G.devId);G.outbox.push(r);if(G.outbox.length>500)G.outbox=G.outbox.slice(-500);}
-function queueTime(){if(G.noReport)return;var k=dkey(Date.now()),m=minToday();if(m>0&&G.minSent[k]!==m){G.minSent[k]=m;queueRow({ts:Date.now(),vrsta:"Вријеме рада",razred:"",zadatak:"",rezim:"",pct:"",napomena:"активно данас "+m+" мин"});}}
+function queueRow(r){if(!G.reportOn)return;r.min=minToday();r.uredjaj=G.devName||("уређај "+G.devId);G.outbox.push(r);if(G.outbox.length>500)G.outbox=G.outbox.slice(-500);}
+function queueTime(){if(!G.reportOn)return;var k=dkey(Date.now()),m=minToday();if(m>0&&G.minSent[k]!==m){G.minSent[k]=m;queueRow({ts:Date.now(),vrsta:"Вријеме рада",razred:"",zadatak:"",rezim:"",pct:"",napomena:"активно данас "+m+" мин"});}}
 // Редови се скидају из реда чекања ПРИЈЕ слања: ако се апликација угаси током слања, не шаљу се поново
 // (иначе би се у табели појавили двапут). Ако слање не успије, враћају се у ред.
-function flushReport(){var url=G.reportUrl||REPORT_URL;if(!url||G.noReport||sending||!G.outbox.length||!navigator.onLine)return;sending=true;var batch=G.outbox.splice(0,40);save();
+function flushReport(){var url=G.reportUrl||REPORT_URL;if(!url||!G.reportOn||sending||!G.outbox.length||!navigator.onLine)return;sending=true;var batch=G.outbox.splice(0,40);save();
  fetch(url,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({rows:batch})})
  .then(function(){sending=false;if(G.outbox.length)flushReport();})
  .catch(function(){G.outbox=batch.concat(G.outbox);save();sending=false;});}
@@ -661,7 +663,7 @@ function renderParent(){var s='<div class="top"><button data-g2a="go" data-v="ho
  lg.forEach(function(l){var d=new Date(l.ts);var ts=("0"+d.getDate()).slice(-2)+"."+("0"+(d.getMonth()+1)).slice(-2)+". "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
   var r=l.show?'<span style="color:#f59e0b">погледао/ла рјешење</span>':l.drill?'<span style="color:'+(l.ok?"#4ade80":"#f87171")+'">'+(l.ok?"тачно":"нетачно")+'</span>':'<span style="color:'+(l.pct===100?"#4ade80":l.pct>=60?"#fcd34d":"#f87171")+'">'+l.pct+'%</span>';
   s+='<div class="g2-log"><span class="t">'+ts+'</span><span>'+l.g+'. р. · '+esc(l.title||"")+(l.mode?' <span style="color:#64748b">('+l.mode+')</span>':'')+'</span><span class="r">'+r+'</span></div>';});
- s+='</div><div class="g2-box"><h3>📱 Име овог уређаја</h3><div class="g2-p" style="font-size:11px">Пише се у колону „Uređaj“ у Google табели, да се види чији је резултат (нпр. „Син“ на његовом телефону, „Мама“ на твом).</div><input class="gi" data-g2p="dev" value="'+esc(G.devName)+'" placeholder="нпр. Син" style="max-width:200px;text-align:left"> <button class="btn2" data-g2a="devsave">Сачувај</button></div><div class="g2-box"><h3>📤 Извјештај са овог уређаја</h3><div class="g2-p" style="font-size:11px">'+(G.noReport?'<b style="color:#f87171">Искључен</b>: ништа са овог уређаја не иде у Google табелу. Тако треба на твом телефону.':'<b style="color:#4ade80">Укључен</b>: рад на овом уређају иде у Google табелу. Тако треба на његовом телефону.')+'</div><button class="btn2" data-g2a="norep">'+(G.noReport?'Укључи слање':'Искључи слање (мој уређај)')+'</button></div><button class="btn2" data-g2a="pinlock">🔒 Закључај</button>';
+ s+='</div><div class="g2-box"><h3>📱 Име овог уређаја</h3><div class="g2-p" style="font-size:11px">Пише се у колону „Uređaj“ у Google табели, да се види чији је резултат (нпр. „Син“ на његовом телефону, „Мама“ на твом).</div><input class="gi" data-g2p="dev" value="'+esc(G.devName)+'" placeholder="нпр. Син" style="max-width:200px;text-align:left"> <button class="btn2" data-g2a="devsave">Сачувај</button></div><div class="g2-box"><h3>📤 Извјештај са овог уређаја</h3><div class="g2-p" style="font-size:11px">'+(G.reportOn?'<b style="color:#4ade80">Укључен</b>: рад на овом уређају иде у Google табелу. Тако треба само на телефону ученика.':'<b style="color:#f87171">Искључен</b>: ништа са овог уређаја не иде у Google табелу.')+'</div><button class="btn2" data-g2a="norep">'+(G.reportOn?'Искључи слање':'Укључи слање (телефон ученика)')+'</button></div><button class="btn2" data-g2a="pinlock">🔒 Закључај</button>';
  return s+'</div>';}
 
 // --- Почетна и област ---
@@ -730,7 +732,7 @@ document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e
  else if(a==="pinset"){var p=(document.querySelector('[data-g2p="new"]')||{}).value||"";if(!/^\d{4}$/.test(p)){alert("PIN мора имати тачно 4 цифре.");return;}G.pin=p;parentOK=true;save();render();}
  else if(a==="pinok"){var p2=(document.querySelector('[data-g2p="try"]')||{}).value||"";if(p2===G.pin){parentOK=true;render();}else alert("Погрешан PIN.");}
  else if(a==="devsave"){G.devName=((document.querySelector('[data-g2p="dev"]')||{}).value||"").trim().slice(0,30);save();alert("Сачувано.");}
- else if(a==="norep"){G.noReport=!G.noReport;if(G.noReport)G.outbox=[];save();render();}
+ else if(a==="norep"){G.reportOn=!G.reportOn;if(!G.reportOn)G.outbox=[];save();render();}
  else if(a==="pinlock"){parentOK=false;G.view="home";render();}
 },true);
 
