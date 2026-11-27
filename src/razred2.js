@@ -30,7 +30,7 @@ var ACC={
 var ALIAS={mas:"opr",dos:"dob",dobs:"dob"};
 function A(k){return ALIAS[k]||k;}
 function knr(k){return ACC[k]?ACC[k].nr:"";}
-var SHORT={gradj:"Грађ. објекти",kmat:"Канц. материјал",prt:"Производња у току",kos:"Кредити за осн. ср.",kobs:"Кредити за обр. ср.",otv:"Отварање гл. књиге",rsk:"Роба у складишту",rpr:"Роба у продавници",inv:"Посл. инвентар"};
+var SHORT={gradj:"Грађ. објекти",kmat:"Канц. материјал",prt:"Производња у току",kos:"Кред. за осн. ср.",kobs:"Кред. за обр. ср.",otv:"Отварање гл. књ.",rsk:"Роба у складишту",rpr:"Роба у продавници",inv:"Посл. инвентар"};
 function ash(k){return SHORT[k]||an(k);}
 function kfull(k){return ACC[k]?ACC[k].nr+" "+ACC[k].n:"?";}
 function byNr(nr){nr=String(nr||"").trim();for(var k in ACC)if(ACC[k].nr===nr)return k;return "";}
@@ -316,7 +316,7 @@ function accSel(k,showOtv){var v=I()[k]||"";var s='<select class="'+cls(k)+'" da
  keysOf("A").forEach(function(a){s+='<option value="'+a+'"'+(v===a?" selected":"")+'>'+ash(a)+'</option>';});
  s+='</optgroup><optgroup label="Пасива (извори средстава)">';
  keysOf("P").forEach(function(a){s+='<option value="'+a+'"'+(v===a?" selected":"")+'>'+ash(a)+'</option>';});
- s+='</optgroup>';if(showOtv)s+='<optgroup label="Техничко конто"><option value="otv"'+(v==="otv"?" selected":"")+'>Отварање гл. књиге</option></optgroup>';
+ s+='</optgroup>';if(showOtv)s+='<optgroup label="Техничко конто"><option value="otv"'+(v==="otv"?" selected":"")+'>Отварање гл. књ.</option></optgroup>';
  return s+'</select>';}
 function exBtn(k){if(!S.learn)return "";return '<button class="g2-exb" data-g2a="ex" data-v="'+k+'">💡 Објасни</button>';}
 function isOpen(k){return G.ex===k||(S.learn&&!!G.allEx[G.tid]);}
